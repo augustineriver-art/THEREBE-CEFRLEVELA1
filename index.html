@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>There Be Pixel Battle · There Be & Some/Any (CEFR Level A)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  :root {
+    --bg-ink: #0f172a;
+    --panel-bg: #1e293b;
+    --panel-light: #f8fafc;
+    --border-dark: #090d16;
+    --gold: #fbbf24;
+    --gold-dark: #d97706;
+    --team-a: #ef4444;
+    --team-a-light: #fee2e2;
+    --team-b: #3b82f6;
+    --team-b-light: #dbeafe;
+    --hp-green: #22c55e;
+    --hp-yellow: #eab308;
+    --hp-red: #ef4444;
+    --shield-cyan: #38bdf8;
+    --sleep-purple: #a855f7;
+    --pixel-font: 'Press Start 2P', 'Courier New', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--bg-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #f8fafc;
+  }
+
+  .px-font {
+    font-family: var(--pixel-font);
+    letter-spacing: 0.5px;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    max-width: 1400px;
+    margin: 0 auto;
+    border-left: 4px solid var(--border-dark);
+    border-right: 4px solid var(--border-dark);
+    background: #111827;
+  }
+
+  /* ==================== TOP HALF: BATTLE ARENA ==================== */
+  #arena-section {
+    position: relative;
+    flex: 0 0 47%;
+    min-height: 245px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border-bottom: 6px solid var(--border-dark);
+    background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 52%, #86efac 52%, #22c55e 76%, #15803d 100%);
+    transition: filter 0.25s ease;
+  }
+
+  #arena-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(#ffffff 2px, transparent 2px),
+      radial-gradient(#166534 2px, transparent 2px);
+    background-size: 48px 48px, 32px 32px;
+    background-position: 0 0, 16px 65%;
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  /* Elemental & State Arena VFX */
+  #arena-fx-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  #arena-section.fx-water #arena-fx-overlay {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.55), rgba(3, 105, 161, 0.72));
+    animation: fx-pulse 0.65s ease-out;
+  }
+  #arena-section.fx-grass #arena-fx-overlay {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(163, 230, 53, 0.55), rgba(21, 128, 61, 0.72));
+    animation: fx-pulse 0.65s ease-out;
+  }
+  #arena-section.fx-electric #arena-fx-overlay {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.8), rgba(202, 138, 4, 0.75));
+    animation: lightning-flash 0.55s steps(2) 2;
+  }
+  #arena-section.fx-fighting #arena-fx-overlay {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.65), rgba(154, 52, 18, 0.78));
+    animation: fx-pulse 0.55s ease-out;
+  }
+  #arena-section.fx-fire #arena-fx-overlay {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(254, 215, 170, 0.75), rgba(220, 38, 38, 0.78));
+    animation: fx-pulse 0.65s ease-out;
+  }
+  #arena-section.fx-dragon #arena-fx-overlay {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(216, 180, 254, 0.75), rgba(79, 70, 229, 0.8));
+    animation: fx-pulse 0.7s ease-out;
+  }
+  #arena-section.fx-shield #arena-fx-overlay {
+    opacity: 1;
+    background: radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.65), rgba(14, 116, 144, 0.5));
+    animation: fx-pulse 0.6s ease-out;
+  }
+  #arena-section.fx-miss #arena-fx-overlay {
+    opacity: 1;
+    background: rgba(15, 23, 42, 0.68);
+  }
+
+  @keyframes fx-pulse {
+    0% { opacity: 0.95; transform: scale(1.03); }
+    100% { opacity: 0; transform: scale(1); }
+  }
+  @keyframes lightning-flash {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.15; }
+  }
+  @keyframes arena-shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-7px, 4px); }
+    40% { transform: translate(7px, -4px); }
+    60% { transform: translate(-5px, -3px); }
+    80% { transform: translate(5px, 3px); }
+  }
+  .shake {
+    animation: arena-shake 0.36s steps(2) 1;
+  }
+
+  /* Top Bar */
+  .top-hud-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(15, 23, 42, 0.88);
+    border-bottom: 3px solid var(--border-dark);
+  }
+
+  .game-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--gold);
+  }
+
+  .round-pill {
+    background: #334155;
+    border: 2px solid #94a3b8;
+    padding: 4px 10px;
+    font-size: 10px;
+    color: #fff;
+  }
+
+  .hud-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: 2px solid #090d16;
+    box-shadow: inset -2px -2px 0 #1e293b, inset 2px 2px 0 #64748b;
+    padding: 5px 8px;
+    font-size: 9px;
+    cursor: pointer;
+  }
+  .mini-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Battle Stage & Status Boxes */
+  .battle-stage {
+    position: relative;
+    z-index: 8;
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 22px 12px;
+  }
+
+  .fighter-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 34%;
+    max-width: 320px;
+    gap: 6px;
+  }
+
+  /* Retro Status Card */
+  .status-box {
+    width: 100%;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 4px solid var(--border-dark);
+    box-shadow: 4px 4px 0 rgba(9, 13, 22, 0.75);
+    padding: 7px 10px;
+  }
+
+  .status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 10px;
+  }
+
+  .team-tag {
+    padding: 2px 5px;
+    color: #fff;
+    font-size: 8px;
+  }
+  .team-tag.a { background: var(--team-a); }
+  .team-tag.b { background: var(--team-b); }
+
+  .poke-title {
+    font-weight: 800;
+    font-size: 11px;
+    color: #0f172a;
+  }
+
+  .evo-crown {
+    color: #d97706;
+    font-size: 10px;
+    margin-left: 3px;
+  }
+
+  .hp-bar-outer {
+    width: 100%;
+    height: 12px;
+    background: #334155;
+    border: 2px solid var(--border-dark);
+    padding: 1px;
+    margin-bottom: 4px;
+  }
+
+  .hp-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--hp-green);
+    transition: width 0.35s steps(8), background-color 0.25s ease;
+  }
+
+  .status-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: #334155;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .buff-badges {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .badge-pill {
+    padding: 2px 5px;
+    font-size: 8px;
+    border: 1.5px solid #090d16;
+    font-weight: 800;
+  }
+  .badge-streak { background: #fef08a; color: #854d0e; }
+  .badge-shield { background: #bae6fd; color: #0369a1; }
+  .badge-sleep  { background: #e9d5ff; color: #6b21a8; }
+  .badge-atk    { background: #fed7aa; color: #9a3412; }
+
+  /* Sprite Platform & Pixel Character */
+  .sprite-wrapper {
+    position: relative;
+    width: 132px;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ground-shadow {
+    position: absolute;
+    bottom: 6px;
+    width: 108px;
+    height: 22px;
+    background: rgba(9, 13, 22, 0.35);
+    border: 3px solid rgba(9, 13, 22, 0.45);
+    border-radius: 50%;
+  }
+
+  .pixel-sprite {
+    position: relative;
+    z-index: 3;
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+    transition: transform 0.2s steps(3);
+    animation: idle-bob 1.1s steps(2) infinite;
+  }
+
+  .pixel-sprite.evolved {
+    width: 108px;
+    height: 108px;
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85));
+  }
+
+  .fighter-right .pixel-sprite {
+    transform: scaleX(-1);
+    animation: idle-bob-flip 1.1s steps(2) infinite;
+  }
+
+  @keyframes idle-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes idle-bob-flip {
+    0%, 100% { transform: scaleX(-1) translateY(0); }
+    50% { transform: scaleX(-1) translateY(-4px); }
+  }
+
+  .lunge-left {
+    animation: lunge-r 0.35s steps(3) 1 !important;
+  }
+  .lunge-right {
+    animation: lunge-l 0.35s steps(3) 1 !important;
+  }
+  @keyframes lunge-r {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(48px) scale(1.1); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes lunge-l {
+    0% { transform: scaleX(-1) translateX(0); }
+    50% { transform: scaleX(-1) translateX(48px) scale(1.1); }
+    100% { transform: scaleX(-1) translateX(0); }
+  }
+
+  .hit-blink {
+    animation: blink-dmg 0.4s steps(2) 2 !important;
+  }
+  @keyframes blink-dmg {
+    0%, 100% { opacity: 1; filter: brightness(1); }
+    50% { opacity: 0.25; filter: brightness(2.5) sepia(1) hue-rotate(-50deg); }
+  }
+
+  /* Energy Shield Bubble */
+  .shield-dome {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 4px dashed #38bdf8;
+    background: rgba(56, 189, 248, 0.22);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+    z-index: 5;
+    pointer-events: none;
+    display: none;
+    animation: spin-shield 4s linear infinite;
+  }
+  .shield-dome.active { display: block; }
+  @keyframes spin-shield {
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Sleep Zzz Indicator */
+  .sleep-zzz {
+    position: absolute;
+    top: -4px;
+    right: 6px;
+    z-index: 7;
+    font-size: 11px;
+    color: #f3e8ff;
+    text-shadow: 2px 2px 0 #581c87;
+    display: none;
+    animation: float-zzz 1.2s steps(3) infinite;
+  }
+  .sleep-zzz.active { display: block; }
+  @keyframes float-zzz {
+    0%, 100% { transform: translateY(0); opacity: 0.7; }
+    50% { transform: translateY(-7px); opacity: 1; }
+  }
+
+  /* Floating Damage / Status Popups */
+  .dmg-popup {
+    position: absolute;
+    top: 10px;
+    z-index: 15;
+    font-size: 14px;
+    font-weight: 900;
+    color: #fef08a;
+    text-shadow: 2px 2px 0 #090d16, -2px -2px 0 #090d16;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .dmg-popup.show {
+    animation: pop-up 0.95s steps(6) forwards;
+  }
+  @keyframes pop-up {
+    0% { opacity: 1; transform: translateY(8px) scale(0.85); }
+    40% { opacity: 1; transform: translateY(-14px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-28px) scale(1); }
+  }
+
+  /* Center Battle Announcer & Projectile */
+  .center-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9;
+    padding: 0 8px;
+  }
+
+  .battle-banner {
+    background: rgba(15, 23, 42, 0.92);
+    border: 3px solid var(--gold);
+    box-shadow: 0 4px 0 #090d16;
+    padding: 8px 12px;
+    text-align: center;
+    max-width: 310px;
+  }
+
+  .banner-main {
+    font-size: 10px;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  .banner-sub {
+    margin-top: 4px;
+    font-size: 9px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  #projectile-vfx {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 180px;
+    height: 60px;
+    pointer-events: none;
+    z-index: 12;
+    display: none;
+  }
+
+  /* ==================== BOTTOM HALF: DUAL CONSOLES ==================== */
+  #console-section {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px;
+    background: #090d16;
+    overflow: hidden;
+  }
+
+  .team-console {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #1e293b;
+    border: 4px solid #334155;
+    padding: 10px 12px;
+    overflow: hidden;
+  }
+
+  .team-console.side-a { border-top: 5px solid var(--team-a); }
+  .team-console.side-b { border-top: 5px solid var(--team-b); }
+
+  .console-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .console-team-label {
+    font-size: 10px;
+    padding: 3px 7px;
+    color: #fff;
+  }
+  .side-a .console-team-label { background: var(--team-a); }
+  .side-b .console-team-label { background: var(--team-b); }
+
+  .tier-badge {
+    font-size: 8px;
+    padding: 3px 6px;
+    background: #0f172a;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+  }
+
+  .sentence-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 3px solid #090d16;
+    box-shadow: inset -3px -3px 0 #cbd5e1;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    min-height: 76px;
+  }
+
+  .sentence-text {
+    font-size: clamp(14px, 1.7vw, 19px);
+    font-weight: 800;
+    line-height: 1.45;
+    color: #0f172a;
+  }
+
+  .blank-slot {
+    display: inline-block;
+    min-width: 96px;
+    border-bottom: 3px solid #2563eb;
+    color: #2563eb;
+    text-align: center;
+    padding: 0 6px;
+    font-weight: 900;
+  }
+
+  .blank-slot.correct-fill {
+    color: #15803d;
+    border-bottom-color: #15803d;
+    background: #dcfce7;
+  }
+
+  .blank-slot.wrong-fill {
+    color: #b91c1c;
+    border-bottom-color: #b91c1c;
+    background: #fee2e2;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .opt-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: 3px solid #090d16;
+    box-shadow: inset -2px -2px 0 #1e293b, inset 2px 2px 0 #64748b;
+    padding: 11px 8px;
+    font-size: clamp(13px, 1.35vw, 16px);
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.08s ease, background-color 0.15s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: #475569;
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+
+  .opt-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+
+  .opt-btn.reveal-correct {
+    background: #16a34a !important;
+    color: #fff !important;
+    border-color: #052e16 !important;
+    opacity: 1 !important;
+  }
+
+  .opt-btn.reveal-wrong {
+    background: #dc2626 !important;
+    color: #fff !important;
+    border-color: #450a0a !important;
+    opacity: 1 !important;
+  }
+
+  /* Anti-Cheat Lock Mask & Sleep Mask */
+  .console-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(15, 23, 42, 0.95);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .console-mask.active {
+    display: flex;
+  }
+
+  .mask-title {
+    font-size: 14px;
+    color: var(--gold);
+  }
+
+  .mask-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+
+  /* ==================== MODALS (SETUP / AWAKENING / VICTORY) ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(9, 13, 22, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.active {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 780px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: #1e293b;
+    border: 5px solid var(--gold);
+    box-shadow: 8px 8px 0 #090d16;
+    padding: 18px 20px;
+    color: #f8fafc;
+  }
+
+  .modal-title {
+    font-size: clamp(13px, 2vw, 18px);
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .modal-subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .setup-teams-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .setup-card {
+    background: #0f172a;
+    border: 3px solid #334155;
+    padding: 10px;
+  }
+
+  .setup-card.a { border-top: 4px solid var(--team-a); }
+  .setup-card.b { border-top: 4px solid var(--team-b); }
+
+  .setup-card h3 {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  .poke-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .poke-choice {
+    background: #1e293b;
+    border: 2px solid #475569;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    color: #f8fafc;
+  }
+
+  .poke-choice.selected {
+    border-color: var(--gold);
+    background: #334155;
+    box-shadow: inset 0 0 0 2px var(--gold);
+  }
+
+  .poke-choice svg {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+  }
+
+  .poke-choice-name {
+    font-size: 10px;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+
+  .poke-choice-type {
+    font-size: 8px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+
+  .hp-select-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .hp-pill {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 2px solid #475569;
+    padding: 6px 12px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .hp-pill.selected {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .primary-action-btn {
+    display: block;
+    width: 100%;
+    background: #16a34a;
+    color: #fff;
+    border: 4px solid #090d16;
+    box-shadow: inset -3px -3px 0 #15803d, inset 3px 3px 0 #4ade80;
+    padding: 13px;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .primary-action-btn:hover {
+    background: #15803d;
+  }
+
+  /* 5-Streak Awakening Cards */
+  .awakening-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .awake-card {
+    background: #0f172a;
+    border: 3px solid #475569;
+    padding: 12px;
+    text-align: left;
+    color: #f8fafc;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .awake-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    background: #1e293b;
+  }
+  .awake-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .awake-title {
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 5px;
+    line-height: 1.4;
+  }
+  .awake-desc {
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.35;
+  }
+
+  /* Victory Review */
+  .review-list {
+    max-height: 220px;
+    overflow-y: auto;
+    background: #0f172a;
+    border: 2px solid #334155;
+    padding: 8px 10px;
+    margin: 10px 0 14px;
+    font-size: 12px;
+  }
+  .review-item {
+    padding: 6px 0;
+    border-bottom: 1px solid #1e293b;
+    line-height: 1.4;
+  }
+  .review-item:last-child { border-bottom: none; }
+
+  @media (max-width: 720px) {
+    .setup-teams-grid, .awakening-grid {
+      grid-template-columns: 1fr;
+    }
+    .sprite-wrapper {
+      width: 92px;
+      height: 82px;
+    }
+    .pixel-sprite {
+      width: 72px;
+      height: 72px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ==================== TOP HALF: PIXEL BATTLE ARENA ==================== -->
+  <section id="arena-section">
+    <div id="arena-fx-overlay"></div>
+
+    <div class="top-hud-bar">
+      <div class="game-badge px-font">
+        <span>⚡ THERE BE PIXEL BATTLE</span>
+        <span class="round-pill px-font" id="round-counter">ROUND 1</span>
+      </div>
+      <div class="hud-controls">
+        <button class="mini-btn px-font" id="btn-sound" title="Toggle Sound">🔊 SFX</button>
+        <button class="mini-btn px-font" id="btn-setup" title="Change Partners">⚙️ SETUP</button>
+      </div>
+    </div>
+
+    <div class="battle-stage">
+      <!-- TEAM A FIGHTER -->
+      <div class="fighter-column fighter-left">
+        <div class="status-box">
+          <div class="status-header">
+            <div>
+              <span class="team-tag a px-font">TEAM A</span>
+              <span class="poke-title" id="name-a">AquaShell</span>
+              <span class="evo-crown" id="crown-a" style="display:none;">👑</span>
+            </div>
+            <span class="px-font" style="font-size:9px;" id="hp-text-a">100/100</span>
+          </div>
+          <div class="hp-bar-outer">
+            <div class="hp-bar-fill" id="hp-bar-a"></div>
+          </div>
+          <div class="status-meta-row">
+            <div class="buff-badges">
+              <span class="badge-pill badge-streak" id="streak-a">🔥 0</span>
+              <span class="badge-pill badge-atk" id="atk-a">⚔️ 15</span>
+              <span class="badge-pill badge-shield" id="shield-a" style="display:none;">🛡️ 0</span>
+              <span class="badge-pill badge-sleep" id="sleep-a" style="display:none;">💤 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sprite-wrapper">
+          <div class="ground-shadow"></div>
+          <div class="shield-dome" id="dome-a"></div>
+          <div class="sleep-zzz px-font" id="zzz-a">Zzz...</div>
+          <div class="dmg-popup px-font" id="popup-a">-15</div>
+          <div id="sprite-box-a"></div>
+        </div>
+      </div>
+
+      <!-- CENTER STAGE BANNER & PROJECTILE -->
+      <div class="center-stage">
+        <div id="projectile-vfx"></div>
+        <div class="battle-banner">
+          <div class="banner-main px-font" id="banner-main">READY TO BATTLE!</div>
+          <div class="banner-sub" id="banner-sub">Choose the right "there be" & "some / any"!</div>
+        </div>
+      </div>
+
+      <!-- TEAM B FIGHTER -->
+      <div class="fighter-column fighter-right">
+        <div class="status-box">
+          <div class="status-header">
+            <div>
+              <span class="team-tag b px-font">TEAM B</span>
+              <span class="poke-title" id="name-b">BlazeRex</span>
+              <span class="evo-crown" id="crown-b" style="display:none;">👑</span>
+            </div>
+            <span class="px-font" style="font-size:9px;" id="hp-text-b">100/100</span>
+          </div>
+          <div class="hp-bar-outer">
+            <div class="hp-bar-fill" id="hp-bar-b"></div>
+          </div>
+          <div class="status-meta-row">
+            <div class="buff-badges">
+              <span class="badge-pill badge-streak" id="streak-b">🔥 0</span>
+              <span class="badge-pill badge-atk" id="atk-b">⚔️ 15</span>
+              <span class="badge-pill badge-shield" id="shield-b" style="display:none;">🛡️ 0</span>
+              <span class="badge-pill badge-sleep" id="sleep-b" style="display:none;">💤 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sprite-wrapper">
+          <div class="ground-shadow"></div>
+          <div class="shield-dome" id="dome-b"></div>
+          <div class="sleep-zzz px-font" id="zzz-b">Zzz...</div>
+          <div class="dmg-popup px-font" id="popup-b">-15</div>
+          <div id="sprite-box-b"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BOTTOM HALF: DUAL ANTI-CHEAT CONSOLES ==================== -->
+  <section id="console-section">
+    <!-- TEAM A CONSOLE -->
+    <div class="team-console side-a" id="console-a">
+      <div class="console-header">
+        <span class="console-team-label px-font">TEAM A</span>
+        <span class="tier-badge px-font" id="tier-a">LV.1 SIMPLE</span>
+      </div>
+      <div class="sentence-card">
+        <div class="sentence-text" id="sentence-a">Look! <span class="blank-slot">______</span> a big dog.</div>
+      </div>
+      <div class="options-grid" id="options-a"></div>
+
+      <div class="console-mask" id="mask-a">
+        <div class="mask-title px-font" id="mask-title-a">LOCKED ⚡</div>
+        <div class="mask-sub" id="mask-sub-a">Waiting for Team B...</div>
+      </div>
+    </div>
+
+    <!-- TEAM B CONSOLE -->
+    <div class="team-console side-b" id="console-b">
+      <div class="console-header">
+        <span class="console-team-label px-font">TEAM B</span>
+        <span class="tier-badge px-font" id="tier-b">LV.1 SIMPLE</span>
+      </div>
+      <div class="sentence-card">
+        <div class="sentence-text" id="sentence-b">Look! <span class="blank-slot">______</span> two red apples.</div>
+      </div>
+      <div class="options-grid" id="options-b"></div>
+
+      <div class="console-mask" id="mask-b">
+        <div class="mask-title px-font" id="mask-title-b">LOCKED ⚡</div>
+        <div class="mask-sub" id="mask-sub-b">Waiting for Team A...</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== PARTNER SETUP MODAL ==================== -->
+<div class="modal-backdrop active" id="setup-modal">
+  <div class="modal-box">
+    <h1 class="modal-title px-font">THERE BE PIXEL BATTLE</h1>
+    <p class="modal-subtitle">CEFR Level A · There is / There are · Some vs. Any (Kids Edition)</p>
+
+    <div class="setup-teams-grid">
+      <div class="setup-card a">
+        <h3 class="px-font" style="color:#f87171;">TEAM A PARTNER</h3>
+        <div class="poke-grid" id="select-grid-a"></div>
+      </div>
+      <div class="setup-card b">
+        <h3 class="px-font" style="color:#60a5fa;">TEAM B PARTNER</h3>
+        <div class="poke-grid" id="select-grid-b"></div>
+      </div>
+    </div>
+
+    <div class="hp-select-row">
+      <span class="px-font" style="font-size:10px;color:#cbd5e1;">STARTING HP:</span>
+      <button class="hp-pill px-font" data-hp="80">80 HP (FAST)</button>
+      <button class="hp-pill px-font selected" data-hp="100">100 HP</button>
+      <button class="hp-pill px-font" data-hp="120">120 HP (LONG)</button>
+    </div>
+
+    <button class="primary-action-btn px-font" id="btn-start-game">⚔️ START PIXEL BATTLE</button>
+  </div>
+</div>
+
+<!-- ==================== 5-STREAK AWAKENING MODAL ==================== -->
+<div class="modal-backdrop" id="awakening-modal">
+  <div class="modal-box">
+    <h2 class="modal-title px-font" id="awake-header">🌟 5-STREAK AWAKENING!</h2>
+    <p class="modal-subtitle" id="awake-subheader">Choose 1 special power for your partner!</p>
+
+    <div class="awakening-grid">
+      <button class="awake-card" data-reward="evolve">
+        <div class="awake-icon">👑</div>
+        <div class="awake-title px-font">1. EVOLVE FORM</div>
+        <div class="awake-desc">Evolve sprite & gain permanent <b>+2 Base DMG</b> (even if streak resets to LV.1!).</div>
+      </button>
+
+      <button class="awake-card" data-reward="shield">
+        <div class="awake-icon">🛡️</div>
+        <div class="awake-title px-font">2. +10 ENERGY SHIELD</div>
+        <div class="awake-desc">Gain a <b>10-point Shield</b> to block incoming enemy attacks!</div>
+      </button>
+
+      <button class="awake-card" data-reward="heal">
+        <div class="awake-icon">💚</div>
+        <div class="awake-title px-font">3. HEAL +30 HP</div>
+        <div class="awake-desc">Restore <b>+30 HP</b> immediately (up to Max HP).</div>
+      </button>
+
+      <button class="awake-card" data-reward="sleep">
+        <div class="awake-icon">💤</div>
+        <div class="awake-title px-font">4. SLEEP ENEMY (2 TURNS)</div>
+        <div class="awake-desc">Put the rival partner to sleep for <b>2 turns</b> (cannot answer or attack!).</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VICTORY / GAME OVER MODAL ==================== -->
+<div class="modal-backdrop" id="victory-modal">
+  <div class="modal-box">
+    <h2 class="modal-title px-font" id="victory-title">🏆 TEAM A WINS!</h2>
+    <p class="modal-subtitle" id="victory-sub">Great job using "there be" and "some / any"!</p>
+
+    <div class="px-font" style="font-size:10px;color:#fbbf24;margin-top:8px;">📋 CLASS REVIEW (MISSED QUESTIONS):</div>
+    <div class="review-list" id="review-list"></div>
+
+    <button class="primary-action-btn px-font" id="btn-play-again">🔄 PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+// ==================== 1. ELEMENTAL PIXEL POKEMON ROSTER ====================
+const POKEMON_ROSTER = {
+  water: {
+    id: 'water',
+    name: 'AquaShell',
+    evoName: 'HydroCannon',
+    typeLabel: 'WATER',
+    fxClass: 'fx-water',
+    color: '#38bdf8',
+    baseSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="2" width="6" height="4" fill="#38bdf8"/>
+      <rect x="6" y="3" width="1" height="1" fill="#0f172a"/>
+      <rect x="9" y="3" width="1" height="1" fill="#0f172a"/>
+      <rect x="4" y="6" width="8" height="6" fill="#0284c7"/>
+      <rect x="3" y="7" width="2" height="5" fill="#d97706"/>
+      <rect x="6" y="7" width="5" height="4" fill="#fef08a"/>
+      <rect x="4" y="12" width="2" height="2" fill="#38bdf8"/>
+      <rect x="10" y="12" width="2" height="2" fill="#38bdf8"/>
+      <rect x="12" y="9" width="2" height="2" fill="#7dd3fc"/>
+    </svg>`,
+    evoSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite evolved" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="1" width="8" height="5" fill="#0284c7"/>
+      <rect x="5" y="3" width="2" height="1" fill="#fef08a"/>
+      <rect x="9" y="3" width="2" height="1" fill="#fef08a"/>
+      <rect x="2" y="5" width="3" height="2" fill="#cbd5e1"/>
+      <rect x="11" y="5" width="3" height="2" fill="#cbd5e1"/>
+      <rect x="3" y="6" width="10" height="7" fill="#0369a1"/>
+      <rect x="5" y="7" width="6" height="5" fill="#fef08a"/>
+      <rect x="3" y="13" width="3" height="2" fill="#38bdf8"/>
+      <rect x="10" y="13" width="3" height="2" fill="#38bdf8"/>
+    </svg>`,
+    beamSvg: `<svg viewBox="0 0 60 20" width="180" height="60">
+      <rect x="2" y="6" width="56" height="8" fill="#38bdf8"/>
+      <rect x="8" y="8" width="44" height="4" fill="#e0f2fe"/>
+      <circle cx="52" cy="10" r="7" fill="#0284c7"/>
+    </svg>`
+  },
+  grass: {
+    id: 'grass',
+    name: 'LeafSprout',
+    evoName: 'FloraRex',
+    typeLabel: 'GRASS',
+    fxClass: 'fx-grass',
+    color: '#4ade80',
+    baseSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite" xmlns="http://www.w3.org/2000/svg">
+      <rect x="7" y="1" width="2" height="3" fill="#22c55e"/>
+      <rect x="5" y="2" width="6" height="1" fill="#86efac"/>
+      <rect x="4" y="4" width="8" height="4" fill="#4ade80"/>
+      <rect x="5" y="5" width="1" height="2" fill="#dc2626"/>
+      <rect x="10" y="5" width="1" height="2" fill="#dc2626"/>
+      <rect x="3" y="8" width="10" height="5" fill="#16a34a"/>
+      <rect x="5" y="7" width="6" height="3" fill="#15803d"/>
+      <rect x="4" y="13" width="2" height="2" fill="#4ade80"/>
+      <rect x="10" y="13" width="2" height="2" fill="#4ade80"/>
+    </svg>`,
+    evoSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite evolved" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="1" width="6" height="3" fill="#f43f5e"/>
+      <rect x="7" y="2" width="2" height="1" fill="#fef08a"/>
+      <rect x="3" y="4" width="10" height="4" fill="#22c55e"/>
+      <rect x="5" y="5" width="2" height="1" fill="#fef08a"/>
+      <rect x="9" y="5" width="2" height="1" fill="#fef08a"/>
+      <rect x="2" y="8" width="12" height="5" fill="#15803d"/>
+      <rect x="3" y="13" width="3" height="2" fill="#4ade80"/>
+      <rect x="10" y="13" width="3" height="2" fill="#4ade80"/>
+    </svg>`,
+    beamSvg: `<svg viewBox="0 0 60 20" width="180" height="60">
+      <polygon points="10,4 22,10 10,16" fill="#4ade80"/>
+      <polygon points="26,3 40,10 26,17" fill="#22c55e"/>
+      <polygon points="42,2 58,10 42,18" fill="#86efac"/>
+    </svg>`
+  },
+  electric: {
+    id: 'electric',
+    name: 'VoltChu',
+    evoName: 'ThunderChu',
+    typeLabel: 'ELECTRIC',
+    fxClass: 'fx-electric',
+    color: '#facc15',
+    baseSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="1" width="2" height="3" fill="#facc15"/>
+      <rect x="4" y="1" width="2" height="1" fill="#0f172a"/>
+      <rect x="10" y="1" width="2" height="3" fill="#facc15"/>
+      <rect x="10" y="1" width="2" height="1" fill="#0f172a"/>
+      <rect x="4" y="4" width="8" height="4" fill="#fde047"/>
+      <rect x="5" y="5" width="1" height="1" fill="#0f172a"/>
+      <rect x="10" y="5" width="1" height="1" fill="#0f172a"/>
+      <rect x="4" y="6" width="1" height="1" fill="#ef4444"/>
+      <rect x="11" y="6" width="1" height="1" fill="#ef4444"/>
+      <rect x="4" y="8" width="8" height="5" fill="#facc15"/>
+      <rect x="12" y="7" width="3" height="2" fill="#eab308"/>
+      <rect x="5" y="13" width="2" height="2" fill="#eab308"/>
+      <rect x="9" y="13" width="2" height="2" fill="#eab308"/>
+    </svg>`,
+    evoSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite evolved" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="0" width="2" height="4" fill="#f97316"/>
+      <rect x="11" y="0" width="2" height="4" fill="#f97316"/>
+      <rect x="3" y="4" width="10" height="4" fill="#facc15"/>
+      <rect x="5" y="5" width="2" height="1" fill="#0f172a"/>
+      <rect x="9" y="5" width="2" height="1" fill="#0f172a"/>
+      <rect x="3" y="6" width="2" height="1" fill="#fbbf24"/>
+      <rect x="11" y="6" width="2" height="1" fill="#fbbf24"/>
+      <rect x="3" y="8" width="10" height="5" fill="#f97316"/>
+      <rect x="5" y="9" width="6" height="3" fill="#fef08a"/>
+      <rect x="4" y="13" width="3" height="2" fill="#eab308"/>
+      <rect x="9" y="13" width="3" height="2" fill="#eab308"/>
+    </svg>`,
+    beamSvg: `<svg viewBox="0 0 60 20" width="180" height="60">
+      <polyline points="2,10 18,3 24,15 40,2 46,14 58,8" fill="none" stroke="#facc15" stroke-width="4"/>
+      <polyline points="2,10 18,3 24,15 40,2 46,14 58,8" fill="none" stroke="#fef9c3" stroke-width="1.5"/>
+    </svg>`
+  },
+  fighting: {
+    id: 'fighting',
+    name: 'BrawlApe',
+    evoName: 'TitanKong',
+    typeLabel: 'FIGHTING',
+    fxClass: 'fx-fighting',
+    color: '#fb923c',
+    baseSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="2" width="6" height="4" fill="#d97706"/>
+      <rect x="6" y="3" width="4" height="3" fill="#fed7aa"/>
+      <rect x="6" y="4" width="1" height="1" fill="#0f172a"/>
+      <rect x="9" y="4" width="1" height="1" fill="#0f172a"/>
+      <rect x="4" y="6" width="8" height="6" fill="#b45309"/>
+      <rect x="2" y="7" width="2" height="3" fill="#ef4444"/>
+      <rect x="12" y="7" width="2" height="3" fill="#ef4444"/>
+      <rect x="5" y="12" width="2" height="3" fill="#92400e"/>
+      <rect x="9" y="12" width="2" height="3" fill="#92400e"/>
+    </svg>`,
+    evoSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite evolved" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="1" width="8" height="5" fill="#9a3412"/>
+      <rect x="5" y="3" width="6" height="3" fill="#fed7aa"/>
+      <rect x="6" y="4" width="1" height="1" fill="#dc2626"/>
+      <rect x="9" y="4" width="1" height="1" fill="#dc2626"/>
+      <rect x="3" y="6" width="10" height="6" fill="#7c2d12"/>
+      <rect x="1" y="6" width="3" height="4" fill="#facc15"/>
+      <rect x="12" y="6" width="3" height="4" fill="#facc15"/>
+      <rect x="4" y="12" width="3" height="3" fill="#9a3412"/>
+      <rect x="9" y="12" width="3" height="3" fill="#9a3412"/>
+    </svg>`,
+    beamSvg: `<svg viewBox="0 0 60 20" width="180" height="60">
+      <circle cx="30" cy="10" r="8" fill="#fb923c"/>
+      <circle cx="30" cy="10" r="4" fill="#fef08a"/>
+      <rect x="6" y="8" width="48" height="4" fill="#f97316"/>
+    </svg>`
+  },
+  fire: {
+    id: 'fire',
+    name: 'BlazeRex',
+    evoName: 'InfernoWing',
+    typeLabel: 'FIRE',
+    fxClass: 'fx-fire',
+    color: '#f87171',
+    baseSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="2" width="6" height="4" fill="#f97316"/>
+      <rect x="6" y="3" width="1" height="1" fill="#0f172a"/>
+      <rect x="9" y="3" width="1" height="1" fill="#0f172a"/>
+      <rect x="4" y="6" width="8" height="6" fill="#ea580c"/>
+      <rect x="6" y="7" width="4" height="4" fill="#fde047"/>
+      <rect x="12" y="8" width="2" height="3" fill="#f97316"/>
+      <rect x="13" y="6" width="2" height="2" fill="#ef4444"/>
+      <rect x="13" y="5" width="1" height="1" fill="#facc15"/>
+      <rect x="4" y="12" width="2" height="2" fill="#c2410c"/>
+      <rect x="10" y="12" width="2" height="2" fill="#c2410c"/>
+    </svg>`,
+    evoSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite evolved" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="3" width="3" height="5" fill="#0284c7"/>
+      <rect x="12" y="3" width="3" height="5" fill="#0284c7"/>
+      <rect x="5" y="1" width="6" height="5" fill="#ea580c"/>
+      <rect x="6" y="3" width="1" height="1" fill="#fef08a"/>
+      <rect x="9" y="3" width="1" height="1" fill="#fef08a"/>
+      <rect x="4" y="6" width="8" height="7" fill="#dc2626"/>
+      <rect x="6" y="7" width="4" height="5" fill="#fef08a"/>
+      <rect x="4" y="13" width="3" height="2" fill="#991b1b"/>
+      <rect x="9" y="13" width="3" height="2" fill="#991b1b"/>
+    </svg>`,
+    beamSvg: `<svg viewBox="0 0 60 20" width="180" height="60">
+      <ellipse cx="30" cy="10" rx="26" ry="7" fill="#ef4444"/>
+      <ellipse cx="32" cy="10" rx="18" ry="4" fill="#f97316"/>
+      <ellipse cx="36" cy="10" rx="10" ry="2" fill="#fef08a"/>
+    </svg>`
+  },
+  dragon: {
+    id: 'dragon',
+    name: 'DracoStar',
+    evoName: 'CelestiaWyrm',
+    typeLabel: 'DRAGON',
+    fxClass: 'fx-dragon',
+    color: '#c084fc',
+    baseSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="1" width="4" height="2" fill="#facc15"/>
+      <rect x="4" y="3" width="8" height="4" fill="#8b5cf6"/>
+      <rect x="5" y="4" width="1" height="1" fill="#fef08a"/>
+      <rect x="10" y="4" width="1" height="1" fill="#fef08a"/>
+      <rect x="2" y="5" width="2" height="4" fill="#c084fc"/>
+      <rect x="12" y="5" width="2" height="4" fill="#c084fc"/>
+      <rect x="4" y="7" width="8" height="6" fill="#7c3aed"/>
+      <rect x="6" y="8" width="4" height="4" fill="#e9d5ff"/>
+      <rect x="4" y="13" width="2" height="2" fill="#6d28d9"/>
+      <rect x="10" y="13" width="2" height="2" fill="#6d28d9"/>
+    </svg>`,
+    evoSvg: `<svg viewBox="0 0 16 16" class="pixel-sprite evolved" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="0" width="6" height="2" fill="#fef08a"/>
+      <rect x="3" y="2" width="10" height="5" fill="#6d28d9"/>
+      <rect x="5" y="4" width="2" height="1" fill="#38bdf8"/>
+      <rect x="9" y="4" width="2" height="1" fill="#38bdf8"/>
+      <rect x="1" y="4" width="2" height="6" fill="#e879f9"/>
+      <rect x="13" y="4" width="2" height="6" fill="#e879f9"/>
+      <rect x="3" y="7" width="10" height="6" fill="#5b21b6"/>
+      <rect x="5" y="8" width="6" height="4" fill="#f3e8ff"/>
+      <rect x="4" y="13" width="3" height="2" fill="#4c1d95"/>
+      <rect x="9" y="13" width="3" height="2" fill="#4c1d95"/>
+    </svg>`,
+    beamSvg: `<svg viewBox="0 0 60 20" width="180" height="60">
+      <polygon points="4,10 20,2 56,10 20,18" fill="#a855f7"/>
+      <polygon points="12,10 24,5 50,10 24,15" fill="#f3e8ff"/>
+    </svg>`
+  }
+};
+
+// ==================== 2. 6-YEAR-OLD CEFR PRE-A1 / A1 QUESTION BANK ====================
+// Focus: There is / There are (Affirmative, Negative, Questions) & Some vs. Any
+const THERE_BE_TIERS = {
+  1: [
+    { s: "Look! ___ a big dog.", ans: "There is", opts: ["There is", "There are", "There aren't", "Are there"] },
+    { s: "Look! ___ two red apples.", ans: "There are", opts: ["There are", "There is", "Is there", "There isn't"] },
+    { s: "Yum! ___ some milk in the cup.", ans: "There is", opts: ["There is", "There are", "There aren't", "Are there"] },
+    { s: "Look! ___ some ducks in the pond.", ans: "There are", opts: ["There are", "There is", "There isn't", "Is there"] },
+    { s: "The box is empty. ___ any toys.", ans: "There aren't", opts: ["There aren't", "There are", "There is", "Are there"] },
+    { s: "Oh no! ___ any water in my cup.", ans: "There isn't", opts: ["There isn't", "There is", "There are", "There aren't"] },
+    { s: "Excuse me! ___ a cat under the bed?", ans: "Is there", opts: ["Is there", "Are there", "There is", "There are"] },
+    { s: "Look! ___ any fish in the pond?", ans: "Are there", opts: ["Are there", "Is there", "There are", "There is"] },
+    { s: "Yum! There are ___ bananas on the table.", ans: "some", opts: ["some", "any", "a", "an"] },
+    { s: "0 cookies! There aren't ___ cookies.", ans: "any", opts: ["any", "some", "a", "one"] },
+    { s: "Look! There is ___ juice in the glass.", ans: "some", opts: ["some", "any", "two", "many"] },
+    { s: "Oh no! There isn't ___ milk left.", ans: "any", opts: ["any", "some", "a", "two"] }
+  ],
+  2: [
+    { s: "Happy birthday! ___ a big cake on the table.", ans: "There is", opts: ["There is", "There are", "There aren't", "Are there"] },
+    { s: "In my bag, ___ three blue pens.", ans: "there are", opts: ["there are", "there is", "is there", "there isn't"] },
+    { s: "The plate is clean. ___ any pizza on it.", ans: "There isn't", opts: ["There isn't", "There is", "There are", "There aren't"] },
+    { s: "0 eggs! ___ any eggs in the box.", ans: "There aren't", opts: ["There aren't", "There are", "There is", "Is there"] },
+    { s: "I am thirsty! ___ any juice in the fridge?", ans: "Is there", opts: ["Is there", "Are there", "There is", "There are"] },
+    { s: "Let's play! ___ any balls in the toy box?", ans: "Are there", opts: ["Are there", "Is there", "There are", "There is"] },
+    { s: "Look at the tree! There are ___ cute birds.", ans: "some", opts: ["some", "any", "a", "an"] },
+    { s: "I am hungry, but there isn't ___ bread.", ans: "any", opts: ["any", "some", "a", "two"] },
+    { s: "Are there ___ frogs in the green pond?", ans: "any", opts: ["any", "some", "a", "one"] },
+    { s: "In the zoo, ___ a happy brown bear.", ans: "there is", opts: ["there is", "there are", "are there", "there aren't"] },
+    { s: "In the sky, ___ any clouds today.", ans: "there aren't", opts: ["there aren't", "there are", "there is", "is there"] },
+    { s: "Yum! There is ___ ice cream for you.", ans: "some", opts: ["some", "any", "two", "many"] }
+  ],
+  3: [
+    { s: "There is some water, but ___ any milk.", ans: "there isn't", opts: ["there isn't", "there is", "there aren't", "there are"] },
+    { s: "There are some apples, but ___ any pears.", ans: "there aren't", opts: ["there aren't", "there are", "there isn't", "there is"] },
+    { s: "There isn't ___ cake, so let's eat some fruit!", ans: "any", opts: ["any", "some", "a", "two"] },
+    { s: "Look in the box! ___ any robots inside?", ans: "Are there", opts: ["Are there", "Is there", "There are", "There is"] },
+    { s: "Look under the chair! ___ a little white rabbit?", ans: "Is there", opts: ["Is there", "Are there", "There is", "There are"] },
+    { s: "There are ___ books on my desk, and they are fun!", ans: "some", opts: ["some", "any", "a", "one"] },
+    { s: "There aren't ___ dolls on the bed.", ans: "any", opts: ["any", "some", "a", "one"] },
+    { s: "At the zoo, ___ five monkeys in the big tree.", ans: "there are", opts: ["there are", "there is", "is there", "there isn't"] },
+    { s: "Oh no! ___ any rice in my bowl.", ans: "There isn't", opts: ["There isn't", "There is", "There aren't", "There are"] },
+    { s: "Is there ___ soup in the kitchen?", ans: "any", opts: ["any", "some", "two", "many"] },
+    { s: "Yes! Look, ___ some hot soup on the stove.", ans: "there is", opts: ["there is", "there are", "there isn't", "are there"] },
+    { s: "There are ___ crayons in my box, so we can draw!", ans: "some", opts: ["some", "any", "a", "an"] }
+  ],
+  4: [
+    { s: "We cannot make a cake because ___ any eggs.", ans: "there aren't", opts: ["there aren't", "there are", "there isn't", "there is"] },
+    { s: "I am very happy because ___ some ice cream today!", ans: "there is", opts: ["there is", "there are", "there isn't", "is there"] },
+    { s: "Look in your school bag! Are there ___ pencils?", ans: "any", opts: ["any", "some", "a", "one"] },
+    { s: "There is ___ milk in the cup, so the cat is happy.", ans: "some", opts: ["some", "any", "two", "many"] },
+    { s: "The room is quiet because ___ any kids inside.", ans: "there aren't", opts: ["there aren't", "there are", "there isn't", "are there"] },
+    { s: "Mom, I want to drink! ___ any water in the bottle?", ans: "Is there", opts: ["Is there", "Are there", "There is", "There are"] },
+    { s: "There isn't ___ juice, but there is some water!", ans: "any", opts: ["any", "some", "a", "two"] },
+    { s: "Look at the farm! ___ some cute sheep on the grass.", ans: "There are", opts: ["There are", "There is", "There aren't", "Are there"] },
+    { s: "Let's go to the park! ___ any swings there?", ans: "Are there", opts: ["Are there", "Is there", "There are", "There is"] },
+    { s: "There are ___ toy cars on the floor, so walk slowly!", ans: "some", opts: ["some", "any", "a", "an"] },
+    { s: "My cup is empty because ___ any tea in it.", ans: "there isn't", opts: ["there isn't", "there is", "there aren't", "there are"] },
+    { s: "Is there ___ bee on the yellow flower?", ans: "a", opts: ["a", "any", "some", "two"] }
+  ]
+};
+
+// ==================== 3. GAME STATE & AUDIO ENGINE ====================
+const state = {
+  maxHp: 100,
+  round: 1,
+  soundOn: true,
+  roundStartTime: 0,
+  resolving: false,
+  pendingAwakeningTeam: null,
+  missedQuestions: [],
+  usedQuestions: { a: new Set(), b: new Set() },
+  teams: {
+    a: {
+      pokeId: 'water',
+      hp: 100,
+      streak: 0,
+      evolved: false,
+      bonusBaseDmg: 0,
+      shield: 0,
+      sleepTurns: 0,
+      currentQ: null,
+      chosenOpt: null,
+      lockTime: null
+    },
+    b: {
+      pokeId: 'fire',
+      hp: 100,
+      streak: 0,
+      evolved: false,
+      bonusBaseDmg: 0,
+      shield: 0,
+      sleepTurns: 0,
+      currentQ: null,
+      chosenOpt: null,
+      lockTime: null
+    }
+  }
+};
+
+let audioCtx = null;
+function playTone(freq, type = 'square', duration = 0.14, delay = 0) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+function sfxLock() { playTone(520, 'square', 0.08, 0); playTone(680, 'square', 0.1, 0.06); }
+function sfxHit() { playTone(180, 'sawtooth', 0.14, 0); playTone(110, 'square', 0.2, 0.08); }
+function sfxShield() { playTone(660, 'triangle', 0.12, 0); playTone(880, 'triangle', 0.18, 0.1); }
+function sfxAwaken() {
+  [523, 659, 784, 1046].forEach((f, i) => playTone(f, 'square', 0.14, i * 0.09));
+}
+
+// ==================== 4. SETUP UI & RENDERING ====================
+function initSetupSelectors() {
+  ['a', 'b'].forEach(side => {
+    const container = document.getElementById(`select-grid-${side}`);
+    container.innerHTML = '';
+    Object.values(POKEMON_ROSTER).forEach(poke => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `poke-choice ${state.teams[side].pokeId === poke.id ? 'selected' : ''}`;
+      btn.innerHTML = `
+        ${poke.baseSvg}
+        <span class="poke-choice-name">${poke.name}</span>
+        <span class="poke-choice-type">${poke.typeLabel}</span>
+      `;
+      btn.onclick = () => {
+        state.teams[side].pokeId = poke.id;
+        initSetupSelectors();
+      };
+      container.appendChild(btn);
+    });
+  });
+
+  document.querySelectorAll('.hp-pill').forEach(pill => {
+    pill.onclick = () => {
+      document.querySelectorAll('.hp-pill').forEach(p => p.classList.remove('selected'));
+      pill.classList.add('selected');
+      state.maxHp = parseInt(pill.dataset.hp, 10);
+    };
+  });
+}
+
+function getTierForStreak(streak) {
+  if (streak <= 0) return 1;
+  if (streak === 1) return 2;
+  if (streak === 2) return 3;
+  return 4;
+}
+
+function getTierLabel(tier) {
+  return {
+    1: 'LV.1 SIMPLE',
+    2: 'LV.2 EXPANDED',
+    3: 'LV.3 COMPOUND',
+    4: 'LV.4 COMPLEX'
+  }[tier];
+}
+
+function getBaseDamage(team) {
+  return 15 + team.bonusBaseDmg + (team.streak * 5);
+}
+
+function updateArenaHUD() {
+  document.getElementById('round-counter').textContent = `ROUND ${state.round}`;
+
+  ['a', 'b'].forEach(side => {
+    const t = state.teams[side];
+    const poke = POKEMON_ROSTER[t.pokeId];
+    const pct = Math.max(0, Math.min(100, (t.hp / state.maxHp) * 100));
+
+    document.getElementById(`name-${side}`).textContent = t.evolved ? poke.evoName : poke.name;
+    document.getElementById(`crown-${side}`).style.display = t.evolved ? 'inline' : 'none';
+    document.getElementById(`hp-text-${side}`).textContent = `${t.hp}/${state.maxHp}`;
+
+    const bar = document.getElementById(`hp-bar-${side}`);
+    bar.style.width = `${pct}%`;
+    bar.style.backgroundColor = pct > 50 ? 'var(--hp-green)' : (pct > 25 ? 'var(--hp-yellow)' : 'var(--hp-red)');
+
+    document.getElementById(`streak-${side}`).textContent = `🔥 ${t.streak}`;
+    document.getElementById(`atk-${side}`).textContent = `⚔️ ${getBaseDamage(t)}`;
+
+    const shieldEl = document.getElementById(`shield-${side}`);
+    const domeEl = document.getElementById(`dome-${side}`);
+    if (t.shield > 0) {
+      shieldEl.style.display = 'inline-block';
+      shieldEl.textContent = `🛡️ ${t.shield}`;
+      domeEl.classList.add('active');
+    } else {
+      shieldEl.style.display = 'none';
+      domeEl.classList.remove('active');
+    }
+
+    const sleepEl = document.getElementById(`sleep-${side}`);
+    const zzzEl = document.getElementById(`zzz-${side}`);
+    if (t.sleepTurns > 0) {
+      sleepEl.style.display = 'inline-block';
+      sleepEl.textContent = `💤 ${t.sleepTurns}`;
+      zzzEl.classList.add('active');
+    } else {
+      sleepEl.style.display = 'none';
+      zzzEl.classList.remove('active');
+    }
+
+    document.getElementById(`sprite-box-${side}`).innerHTML = t.evolved ? poke.evoSvg : poke.baseSvg;
+  });
+}
+
+// ==================== 5. QUESTION ENGINE & ANTI-CHEAT CONSOLES ====================
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function pickUniqueQuestion(side, excludedSentence = null) {
+  const t = state.teams[side];
+  const tier = getTierForStreak(t.streak);
+  const pool = THERE_BE_TIERS[tier];
+
+  let candidates = pool.filter(q => !state.usedQuestions[side].has(q.s) && q.s !== excludedSentence);
+  if (candidates.length === 0) {
+    state.usedQuestions[side].clear();
+    candidates = pool.filter(q => q.s !== excludedSentence);
+  }
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  state.usedQuestions[side].add(chosen.s);
+  return { ...chosen, tier, shuffledOpts: shuffle(chosen.opts) };
+}
+
+function renderConsole(side) {
+  const t = state.teams[side];
+  const q = t.currentQ;
+  document.getElementById(`tier-${side}`).textContent = getTierLabel(q.tier);
+
+  const formattedSentence = q.s.replace('___', `<span class="blank-slot" id="blank-${side}">______</span>`);
+  document.getElementById(`sentence-${side}`).innerHTML = formattedSentence;
+
+  const optsContainer = document.getElementById(`options-${side}`);
+  optsContainer.innerHTML = '';
+
+  q.shuffledOpts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => handleOptionSelect(side, opt);
+    optsContainer.appendChild(btn);
+  });
+
+  const mask = document.getElementById(`mask-${side}`);
+  if (t.sleepTurns > 0) {
+    t.chosenOpt = '__ASLEEP__';
+    t.lockTime = Infinity;
+    document.getElementById(`mask-title-${side}`).textContent = `💤 ASLEEP (${t.sleepTurns} TURNS)`;
+    document.getElementById(`mask-sub-${side}`).textContent = 'Partner is sleeping! Cannot move this turn.';
+    mask.classList.add('active');
+  } else {
+    mask.classList.remove('active');
+  }
+}
+
+function loadRound() {
+  state.resolving = false;
+  state.teams.a.chosenOpt = null;
+  state.teams.b.chosenOpt = null;
+  state.teams.a.lockTime = null;
+  state.teams.b.lockTime = null;
+
+  const qA = pickUniqueQuestion('a', null);
+  const qB = pickUniqueQuestion('b', qA.s);
+
+  state.teams.a.currentQ = qA;
+  state.teams.b.currentQ = qB;
+
+  renderConsole('a');
+  renderConsole('b');
+  updateArenaHUD();
+
+  state.roundStartTime = performance.now();
+
+  // If both teams happen to be asleep (rare), auto-advance
+  if (state.teams.a.chosenOpt && state.teams.b.chosenOpt) {
+    setTimeout(resolveTurn, 700);
+  }
+}
+
+function handleOptionSelect(side, selectedOpt) {
+  if (state.resolving) return;
+  const t = state.teams[side];
+  if (t.chosenOpt !== null) return;
+
+  t.chosenOpt = selectedOpt;
+  t.lockTime = performance.now();
+  sfxLock();
+
+  // Immediately mask console to prevent peeking/cheating
+  const otherLabel = side === 'a' ? 'Team B' : 'Team A';
+  document.getElementById(`mask-title-${side}`).textContent = 'LOCKED ⚡';
+  document.getElementById(`mask-sub-${side}`).textContent = `Waiting for ${otherLabel}...`;
+  document.getElementById(`mask-${side}`).classList.add('active');
+
+  if (state.teams.a.chosenOpt !== null && state.teams.b.chosenOpt !== null) {
+    state.resolving = true;
+    setTimeout(resolveTurn, 380);
+  }
+}
+
+// ==================== 6. COMBAT & SPEED-PRIORITY RESOLUTION ====================
+function triggerArenaVfx(fxClass, beamSvg = null, direction = 'left-to-right') {
+  const arena = document.getElementById('arena-section');
+  arena.classList.remove('fx-water', 'fx-grass', 'fx-electric', 'fx-fighting', 'fx-fire', 'fx-dragon', 'fx-shield', 'fx-miss', 'shake');
+  void arena.offsetWidth;
+  arena.classList.add(fxClass);
+  if (fxClass !== 'fx-shield' && fxClass !== 'fx-miss') {
+    arena.classList.add('shake');
+  }
+
+  const proj = document.getElementById('projectile-vfx');
+  if (beamSvg) {
+    proj.innerHTML = beamSvg;
+    proj.style.display = 'block';
+    proj.style.transform = direction === 'right-to-left'
+      ? 'translate(-50%, -50%) scaleX(-1)'
+      : 'translate(-50%, -50%)';
+    setTimeout(() => { proj.style.display = 'none'; }, 550);
+  }
+
+  setTimeout(() => {
+    arena.classList.remove(fxClass, 'shake');
+  }, 650);
+}
+
+function showPopup(side, text, color = '#fef08a') {
+  const el = document.getElementById(`popup-${side}`);
+  el.textContent = text;
+  el.style.color = color;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+
+function applyDamage(defenderSide, rawDmg) {
+  const def = state.teams[defenderSide];
+  let dmgLeft = rawDmg;
+  let blocked = 0;
+
+  if (def.shield > 0) {
+    blocked = Math.min(def.shield, dmgLeft);
+    def.shield -= blocked;
+    dmgLeft -= blocked;
+  }
+
+  def.hp = Math.max(0, def.hp - dmgLeft);
+  return { actualDmg: dmgLeft, blocked };
+}
+
+function revealSideAnswers(side, isCorrect) {
+  const t = state.teams[side];
+  if (t.chosenOpt === '__ASLEEP__') return;
+
+  document.getElementById(`mask-${side}`).classList.remove('active');
+  const blankEl = document.getElementById(`blank-${side}`);
+  if (blankEl) {
+    blankEl.textContent = t.currentQ.ans;
+    blankEl.classList.add(isCorrect ? 'correct-fill' : 'wrong-fill');
+  }
+
+  const btns = document.querySelectorAll(`#options-${side} .opt-btn`);
+  btns.forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === t.currentQ.ans) {
+      btn.classList.add('reveal-correct');
+    } else if (btn.textContent === t.chosenOpt && !isCorrect) {
+      btn.classList.add('reveal-wrong');
+    }
+  });
+}
+
+function resolveTurn() {
+  const tA = state.teams.a;
+  const tB = state.teams.b;
+
+  const awakeA = tA.chosenOpt !== '__ASLEEP__';
+  const awakeB = tB.chosenOpt !== '__ASLEEP__';
+
+  const correctA = awakeA && (tA.chosenOpt === tA.currentQ.ans);
+  const correctB = awakeB && (tB.chosenOpt === tB.currentQ.ans);
+
+  revealSideAnswers('a', correctA);
+  revealSideAnswers('b', correctB);
+
+  // Record missed questions for post-game class review
+  if (awakeA && !correctA) {
+    state.missedQuestions.push({
+      team: 'Team A',
+      sentence: tA.currentQ.s.replace('___', `[${tA.currentQ.ans}]`),
+      picked: tA.chosenOpt
+    });
+  }
+  if (awakeB && !correctB) {
+    state.missedQuestions.push({
+      team: 'Team B',
+      sentence: tB.currentQ.s.replace('___', `[${tB.currentQ.ans}]`),
+      picked: tB.chosenOpt
+    });
+  }
+
+  // Update streaks
+  if (awakeA) tA.streak = correctA ? tA.streak + 1 : 0;
+  if (awakeB) tB.streak = correctB ? tB.streak + 1 : 0;
+
+  // Decrement sleep counters at end of turn
+  if (tA.sleepTurns > 0) tA.sleepTurns--;
+  if (tB.sleepTurns > 0) tB.sleepTurns--;
+
+  const bannerMain = document.getElementById('banner-main');
+  const bannerSub = document.getElementById('banner-sub');
+
+  // Determine attack priority
+  if (!correctA && !correctB) {
+    triggerArenaVfx('fx-miss');
+    bannerMain.textContent = 'BOTH MISSED!';
+    bannerSub.textContent = 'Check the green answers below!';
+  } else if (correctA && !correctB) {
+    executeStrike('a', 'b', false);
+  } else if (!correctA && correctB) {
+    executeStrike('b', 'a', false);
+  } else {
+    // Both correct -> Faster team strikes first; slower team triggers half-damage guard!
+    if (tA.lockTime <= tB.lockTime) {
+      executeStrike('a', 'b', true);
+    } else {
+      executeStrike('b', 'a', true);
+    }
+  }
+
+  updateArenaHUD();
+
+  // Check for KO or 5-Streak Awakening
+  setTimeout(() => {
+    if (tA.hp <= 0 || tB.hp <= 0) {
+      showVictoryModal();
+      return;
+    }
+
+    const awakenA = correctA && tA.streak > 0 && tA.streak % 5 === 0;
+    const awakenB = correctB && tB.streak > 0 && tB.streak % 5 === 0;
+
+    if (awakenA) {
+      openAwakeningModal('a', awakenB ? 'b' : null);
+    } else if (awakenB) {
+      openAwakeningModal('b', null);
+    } else {
+      state.round++;
+      loadRound();
+    }
+  }, 1500);
+}
+
+function executeStrike(attackerSide, defenderSide, defenderGuarded) {
+  const atkTeam = state.teams[attackerSide];
+  const atkPoke = POKEMON_ROSTER[atkTeam.pokeId];
+  const rawDmg = getBaseDamage(atkTeam);
+  const incomingDmg = defenderGuarded ? Math.max(5, Math.ceil(rawDmg * 0.5)) : rawDmg;
+
+  const { actualDmg, blocked } = applyDamage(defenderSide, incomingDmg);
+
+  const spriteAtk = document.querySelector(`#sprite-box-${attackerSide} .pixel-sprite`);
+  const spriteDef = document.querySelector(`#sprite-box-${defenderSide} .pixel-sprite`);
+  if (spriteAtk) {
+    spriteAtk.classList.add(attackerSide === 'a' ? 'lunge-left' : 'lunge-right');
+    setTimeout(() => spriteAtk.classList.remove('lunge-left', 'lunge-right'), 400);
+  }
+  if (spriteDef) {
+    spriteDef.classList.add('hit-blink');
+    setTimeout(() => spriteDef.classList.remove('hit-blink'), 600);
+  }
+
+  sfxHit();
+  triggerArenaVfx(
+    atkPoke.fxClass,
+    atkPoke.beamSvg,
+    attackerSide === 'a' ? 'left-to-right' : 'right-to-left'
+  );
+
+  const atkLabel = attackerSide === 'a' ? 'TEAM A' : 'TEAM B';
+  const defLabel = defenderSide === 'a' ? 'TEAM A' : 'TEAM B';
+
+  if (defenderGuarded) {
+    sfxShield();
+    document.getElementById('banner-main').textContent = `${atkLabel} STRUCK FIRST!`;
+    document.getElementById('banner-sub').textContent = `${defLabel} guarded! (-${actualDmg} HP${blocked > 0 ? `, 🛡️-${blocked}` : ''})`;
+    showPopup(defenderSide, `GUARD -${actualDmg}`, '#38bdf8');
+  } else {
+    document.getElementById('banner-main').textContent = `${atkLabel} SUPER HIT!`;
+    document.getElementById('banner-sub').textContent = `${atkPoke.name} dealt ${actualDmg} DMG${blocked > 0 ? ` (🛡️ blocked ${blocked})` : ''}!`;
+    showPopup(defenderSide, `-${actualDmg} HP`, '#fef08a');
+  }
+}
+
+// ==================== 7. 5-STREAK AWAKENING & VICTORY ====================
+let queuedAwakeningTeam = null;
+
+function openAwakeningModal(teamSide, nextTeamSide) {
+  state.pendingAwakeningTeam = teamSide;
+  queuedAwakeningTeam = nextTeamSide;
+  sfxAwaken();
+
+  const teamLabel = teamSide === 'a' ? 'TEAM A' : 'TEAM B';
+  const t = state.teams[teamSide];
+  document.getElementById('awake-header').textContent = `🌟 ${teamLabel} · ${t.streak}-STREAK AWAKENING!`;
+  document.getElementById('awake-subheader').textContent = `${teamLabel} answered ${t.streak} in a row! Choose 1 power-up:`;
+  document.getElementById('awakening-modal').classList.add('active');
+}
+
+document.querySelectorAll('.awake-card').forEach(card => {
+  card.onclick = () => {
+    const side = state.pendingAwakeningTeam;
+    if (!side) return;
+    const reward = card.dataset.reward;
+    const t = state.teams[side];
+    const enemySide = side === 'a' ? 'b' : 'a';
+
+    if (reward === 'evolve') {
+      t.evolved = true;
+      t.bonusBaseDmg += 2;
+      showPopup(side, 'EVOLVED! +2 ATK', '#fbbf24');
+    } else if (reward === 'shield') {
+      t.shield += 10;
+      sfxShield();
+      showPopup(side, 'SHIELD +10', '#38bdf8');
+    } else if (reward === 'heal') {
+      t.hp = Math.min(state.maxHp, t.hp + 30);
+      showPopup(side, '+30 HP', '#4ade80');
+    } else if (reward === 'sleep') {
+      state.teams[enemySide].sleepTurns = 2;
+      showPopup(enemySide, 'ASLEEP 2 TURNS!', '#c084fc');
+    }
+
+    updateArenaHUD();
+    document.getElementById('awakening-modal').classList.remove('active');
+    state.pendingAwakeningTeam = null;
+
+    if (queuedAwakeningTeam) {
+      const next = queuedAwakeningTeam;
+      queuedAwakeningTeam = null;
+      openAwakeningModal(next, null);
+    } else {
+      state.round++;
+      loadRound();
+    }
+  };
+});
+
+function showVictoryModal() {
+  sfxAwaken();
+  const aWins = state.teams.b.hp <= 0 && state.teams.a.hp > 0;
+  const bWins = state.teams.a.hp <= 0 && state.teams.b.hp > 0;
+
+  const titleEl = document.getElementById('victory-title');
+  if (aWins) {
+    titleEl.textContent = '🏆 TEAM A WINS THE BATTLE!';
+    titleEl.style.color = '#f87171';
+  } else if (bWins) {
+    titleEl.textContent = '🏆 TEAM B WINS THE BATTLE!';
+    titleEl.style.color = '#60a5fa';
+  } else {
+    titleEl.textContent = '🤝 DOUBLE KO · DRAW!';
+    titleEl.style.color = '#fbbf24';
+  }
+
+  const reviewEl = document.getElementById('review-list');
+  if (state.missedQuestions.length === 0) {
+    reviewEl.innerHTML = '<div class="review-item" style="color:#4ade80;">🌟 Perfect match! Zero mistakes!</div>';
+  } else {
+    reviewEl.innerHTML = state.missedQuestions.map(m =>
+      `<div class="review-item"><b>${m.team}:</b> ${m.sentence} <span style="color:#f87171;">(Picked: ${m.picked})</span></div>`
+    ).join('');
+  }
+
+  document.getElementById('victory-modal').classList.add('active');
+}
+
+function resetAndStartGame() {
+  state.round = 1;
+  state.missedQuestions = [];
+  state.usedQuestions = { a: new Set(), b: new Set() };
+
+  ['a', 'b'].forEach(side => {
+    state.teams[side].hp = state.maxHp;
+    state.teams[side].streak = 0;
+    state.teams[side].evolved = false;
+    state.teams[side].bonusBaseDmg = 0;
+    state.teams[side].shield = 0;
+    state.teams[side].sleepTurns = 0;
+  });
+
+  document.getElementById('setup-modal').classList.remove('active');
+  document.getElementById('victory-modal').classList.remove('active');
+  document.getElementById('banner-main').textContent = 'BATTLE START!';
+  document.getElementById('banner-sub').textContent = 'First right answer strikes first!';
+  loadRound();
+}
+
+// ==================== 8. EVENT WIRING ====================
+document.getElementById('btn-start-game').onclick = resetAndStartGame;
+document.getElementById('btn-play-again').onclick = () => {
+  document.getElementById('victory-modal').classList.remove('active');
+  document.getElementById('setup-modal').classList.add('active');
+};
+document.getElementById('btn-setup').onclick = () => {
+  initSetupSelectors();
+  document.getElementById('setup-modal').classList.add('active');
+};
+document.getElementById('btn-sound').onclick = (e) => {
+  state.soundOn = !state.soundOn;
+  e.target.textContent = state.soundOn ? '🔊 SFX' : '🔇 MUTE';
+};
+
+// Boot
+initSetupSelectors();
+updateArenaHUD();
+</script>
+</body>
+</html>
